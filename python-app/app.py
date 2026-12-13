@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 
-APP_VERSION = os.getenv("APP_VERSION", "1.0")
+APP_VERSION = os.getenv("APP_VERSION", "2.0")
 MAX_COMPUTE_SECONDS = 15.0
 
 
@@ -50,7 +50,7 @@ def compute_primes_for_duration(duration_seconds: float) -> tuple[int, float]:
 def api_message():
     return jsonify(
         {
-            "message": "Hello from Python!",
+            "message": "Hello from Python v2.0!",
             "application": "Kubernetes homework",
         }
     )

@@ -126,7 +126,7 @@ data:
     </head>
     <body>
         <div class="card">
-            <h1>Multi-Component Cloud Native Application</h1>
+            <h1>Multi-Component Cloud Native Application (Updated via ConfigMap)</h1>
             <p class="subtitle">Two-Tier Web Application &mdash; Nginx Frontend + Python Backend (Namespace: <code>mdcw6p</code>)</p>
 
             <div class="actions">
