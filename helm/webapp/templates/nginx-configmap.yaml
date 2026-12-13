@@ -1,0 +1,146 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: nginx-frontend
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    release: {{ .Release.Name }}
+data:
+  nginx.conf: |
+    server {
+        listen {{ .Values.nginx.containerPort }};
+        server_name _;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+            try_files $uri $uri/ =404;
+        }
+
+        location /api/message {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+
+        location /api/info {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+
+        location /api/compute {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_read_timeout 60s;
+        }
+
+        location /health {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{ .Values.nginx.pageTitle }} ({{ .Release.Namespace }})</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                max-width: 760px;
+                margin: 40px auto;
+                padding: 0 20px;
+                background: #f6f8fa;
+                color: #1f2328;
+            }
+            .card {
+                background: #ffffff;
+                border: 1px solid #d0d7de;
+                border-radius: 10px;
+                padding: 24px;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            }
+            h1 { margin-top: 0; font-size: 1.6rem; }
+            .subtitle { color: #57606a; margin-bottom: 20px; }
+            .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+            button {
+                background: #0969da;
+                color: #ffffff;
+                border: none;
+                border-radius: 6px;
+                padding: 10px 16px;
+                font-size: 0.95rem;
+                cursor: pointer;
+            }
+            button:hover { background: #0550ae; }
+            button.secondary { background: #2da44e; }
+            button.secondary:hover { background: #218838; }
+            button.warn { background: #bf8700; }
+            button.warn:hover { background: #9a6700; }
+            .links { font-size: 0.9rem; margin-bottom: 16px; }
+            .links a { margin-right: 14px; color: #0969da; }
+            pre {
+                background: #0d1117;
+                color: #e6edf3;
+                padding: 16px;
+                border-radius: 6px;
+                overflow-x: auto;
+                min-height: 90px;
+                margin: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1>{{ .Values.nginx.pageTitle }}</h1>
+            <p class="subtitle">Two-Tier Web Application &mdash; Nginx Frontend + Python Backend (Namespace: <code>{{ .Release.Namespace }}</code>)</p>
+
+            <div class="actions">
+                <button onclick="callEndpoint('/api/message')">Get Backend Message</button>
+                <button class="secondary" onclick="callEndpoint('/api/info')">Get Backend Info</button>
+                <button class="warn" onclick="callEndpoint('/api/compute?seconds=3')">Run CPU Compute (3s)</button>
+                <button onclick="callEndpoint('/health')">Check Health</button>
+            </div>
+
+            <div class="links">
+                Direct links:
+                <a href="/api/message">/api/message</a>
+                <a href="/api/info">/api/info</a>
+                <a href="/api/compute?seconds=3">/api/compute?seconds=3</a>
+                <a href="/health">/health</a>
+            </div>
+
+            <pre id="output">Click a button above to call the Python backend...</pre>
+        </div>
+
+        <script>
+            async function callEndpoint(path) {
+                const output = document.getElementById("output");
+                output.textContent = "Loading " + path + " ...";
+                try {
+                    const res = await fetch(path);
+                    const text = await res.text();
+                    try {
+                        const json = JSON.parse(text);
+                        output.textContent = "HTTP " + res.status + " (" + path + ")\n" + JSON.stringify(json, null, 2);
+                    } catch {
+                        output.textContent = "HTTP " + res.status + " (" + path + ")\n" + text;
+                    }
+                } catch (err) {
+                    output.textContent = "Request failed: " + err;
+                }
+            }
+        </script>
+    </body>
+    </html>

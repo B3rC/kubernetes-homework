@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mdcw6phw
+description: Multi-component cloud native application (Nginx frontend, Python backend, load generator, HPA) for namespace mdcw6p
+type: application
+version: 1.0.0
+appVersion: "1.0"
