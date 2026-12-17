@@ -83,7 +83,12 @@ kubernetes-homework/
 │           ├── load-generator-deployment.yaml
 │           └── load-generator-configmap.yaml
 ├── screenshots/
-│   └── frontend.png
+│   ├── frontend.png
+│   ├── frontend-info-2.png
+│   ├── frontend-compute.png
+│   ├── hpa-scale-up.png
+│   ├── hpa-scale-down.png
+│   └── helm-deploy.png
 ├── deploy.sh
 └── README.md
 ```
@@ -349,11 +354,15 @@ The **`mdcw6p`** namespace itself is NOT deleted (`STATUS: Active`, containing o
 
 ---
 
-### Captured Terminal Outputs
+### Captured Screenshots and Terminal Outputs
 
 #### A. Working Nginx Frontend, Backend API Communication, and Multiple Hostnames (Tests 1–4)
 
-![Nginx Frontend and live Python Backend /api/info response](screenshots/frontend.png)
+| `/api/info` (Replica 1: `python-backend-7f4c797d6f-jxtfd`) | `/api/info` (Replica 2: `python-backend-7f4c797d6f-gsllp`) |
+| --- | --- |
+| ![Nginx Frontend /api/info replica 1](screenshots/frontend.png) | ![Nginx Frontend /api/info replica 2](screenshots/frontend-info-2.png) |
+
+![Nginx Frontend live /api/compute?seconds=3 response on replica 3](screenshots/frontend-compute.png)
 
 ```text
 === Frontend / ===
@@ -421,6 +430,10 @@ node-4   2212m        55%    2600Mi          33%
 ```
 
 #### C. HPA Scaling Up (2 → 5) and Scaling Back Down (5 → 2) (Tests 8–9)
+
+![CPU/Node metrics and HPA scaled up to 5 replicas (343%/50%, TooManyReplicas)](screenshots/hpa-scale-up.png)
+
+![HPA scaled back down to 2 replicas (1%/50%, SuccessfulRescale: New size 2)](screenshots/hpa-scale-down.png)
 
 ```text
 # High load (Scale up capped at maxReplicas=5)
@@ -505,6 +518,8 @@ python-hpa   Deployment/python-backend   cpu: 211%/50%   2         5         5  
 
 #### F. Helm Validation, Installation, Upgrade, and Uninstall/Redeploy (Tests 14–16)
 
+![Helm lint, ./deploy.sh upgrade, release status and helm list](screenshots/helm-deploy.png)
+
 ```text
 $ helm lint ./helm/webapp
 ==> Linting ./helm/webapp
@@ -549,5 +564,5 @@ mdcw6p   Active   3m53s
 
 ## 11. AI Usage Statement
 
-Gemini Neon was used to assist in rephrasing, polishing, and structuring the documentation text based on the implemented solution and experimental results.
+I used Gemini Neon to assist in writing in English, as well as polishing, and structuring the documentation text based on the implemented solution and experimental results.
 
